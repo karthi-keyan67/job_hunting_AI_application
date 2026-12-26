@@ -91,6 +91,31 @@ environment variable, see [docs/testing-guide.md](docs/testing-guide.md)
 and `.env.example`. AI features stay off until `OPENAI_API_KEY` is set and
 `MATCHING_AI_ENABLED=true`.
 
+## Deploy the free demo (Render)
+
+`render.yaml` is a [Render Blueprint](https://render.com/docs/blueprint-spec)
+that creates the whole demo on free tiers: a PostgreSQL database
+(`job-hunting-db`), the FastAPI backend as a Docker web service
+(`job-hunting-api`, migrations run on boot), and the React frontend as a
+static site (`job-hunting-web`), all in Render's Singapore region.
+
+1. In the [Render Dashboard](https://dashboard.render.com), choose
+   **New → Blueprint** and connect this repository.
+2. Render reads `render.yaml`, shows the three resources, and creates them
+   on the free plans. No secrets need typing: `DATABASE_URL` is wired from
+   the database and `JWT_SECRET` is generated.
+3. When the deploy finishes, open
+   <https://job-hunting-web.onrender.com> and register an account. The API
+   health check is at <https://job-hunting-api.onrender.com/api/v1/health>.
+
+Free-tier caveats, honestly: the backend sleeps after ~15 minutes without
+traffic and takes about a minute to wake; the free database expires 30 days
+after creation; uploaded resumes live on ephemeral disk and disappear on
+redeploy; and the scheduled worker, Gmail alerts, OpenAI enrichment, and
+email notifications are not part of the demo. For a permanent deployment,
+use `docker-compose.production.yml` on a small VPS instead (see
+[docs/deployment-guide.md](docs/deployment-guide.md)).
+
 ## How matching works
 
 Each job is scored on the criteria that have enough data, then normalized:
