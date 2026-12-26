@@ -184,6 +184,16 @@ def test_work_mode_and_currency_normalization():
     assert item.salary_min == 5000
 
 
+def test_decimal_salary_raw_data_is_json_serializable():
+    import json
+    from decimal import Decimal
+    item = normalize_job({"title": "Role", "company_name": "Co", "salary_min": Decimal("1400000"),
+                          "salary_max": Decimal("2000000"), "salary_currency": "INR",
+                          "salary_period": "ANNUAL"}, source())
+    assert item.salary_min == Decimal("1400000")
+    json.dumps(item.raw_data)  # JSONB storage must not receive Decimal values
+
+
 def test_manual_url_ssrf_and_scheme_validation():
     for url in ("http://127.0.0.1/path", "https://localhost/", "http://10.1.2.3", "file:///etc/passwd", "https://user:pw@example.com"):
         with pytest.raises(Exception):

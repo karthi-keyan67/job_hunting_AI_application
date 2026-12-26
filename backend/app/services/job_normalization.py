@@ -1,5 +1,6 @@
 import hashlib
 import re
+from decimal import Decimal
 from urllib.parse import urlsplit, urlunsplit
 
 from app.models.jobs import JobSource
@@ -64,7 +65,7 @@ def normalize_job(data: dict, source: JobSource) -> NormalizedJob:
     salary_min = data.get("salary_min") if currency and period else None
     salary_max = data.get("salary_max") if currency and period else None
     raw = dict(data.get("raw_data") or {})
-    raw.setdefault("source_values", {key: data.get(key) for key in ("title", "company_name", "location", "work_mode", "employment_type", "salary_min", "salary_max", "salary_currency", "salary_period") if data.get(key) is not None})
+    raw.setdefault("source_values", {key: float(data[key]) if isinstance(data.get(key), Decimal) else data.get(key) for key in ("title", "company_name", "location", "work_mode", "employment_type", "salary_min", "salary_max", "salary_currency", "salary_period") if data.get(key) is not None})
     content_hash = hashlib.sha256(comparison_key(description).encode("utf-8")).hexdigest() if description else None
     external_id = normalized_text(data.get("external_id"))
     job_url = normalize_url(data.get("job_url"), source.base_url)
