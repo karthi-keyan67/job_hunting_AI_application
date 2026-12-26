@@ -5,9 +5,9 @@ from fastapi import APIRouter, Query, Response, status
 
 from app.api.dependencies import CurrentUser, SessionDep
 from app.models.enums import ApplicationStatus, FollowUpStatus, InterviewStatus
-from app.schemas.phase7 import ApplicationNotesUpdate, FollowUpCreate, FollowUpUpdate, InterviewCreate, InterviewUpdate
+from app.schemas.tracking import ApplicationNotesUpdate, FollowUpCreate, FollowUpUpdate, InterviewCreate, InterviewUpdate
 from app.services.dashboard import DashboardService
-from app.services.phase7 import Phase7Service
+from app.services.tracking import TrackingService
 
 
 dashboard_router = APIRouter(prefix="/dashboard", tags=["dashboard"])
@@ -72,34 +72,34 @@ async def application_timeline(application_id: UUID, user: CurrentUser, session:
 
 @application_detail_router.patch("/{application_id}/notes")
 async def update_application_notes(application_id: UUID, payload: ApplicationNotesUpdate, user: CurrentUser, session: SessionDep):
-    return await Phase7Service(session).update_notes(user.id, application_id, payload.notes)
+    return await TrackingService(session).update_notes(user.id, application_id, payload.notes)
 
 
 @interviews_router.get("")
 async def list_interviews(user: CurrentUser, session: SessionDep, application_id: UUID | None = None,
                           status_filter: InterviewStatus | None = Query(default=None, alias="status"), upcoming_only: bool | None = None,
                           offset: int = Query(default=0, ge=0), limit: int = Query(default=50, ge=1, le=100)):
-    return await Phase7Service(session).list_interviews(user.id, application_id=application_id, status=status_filter, upcoming=upcoming_only, offset=offset, limit=limit)
+    return await TrackingService(session).list_interviews(user.id, application_id=application_id, status=status_filter, upcoming=upcoming_only, offset=offset, limit=limit)
 
 
 @interviews_router.post("", status_code=status.HTTP_201_CREATED)
 async def create_interview(payload: InterviewCreate, user: CurrentUser, session: SessionDep):
-    return await Phase7Service(session).create_interview(user.id, payload)
+    return await TrackingService(session).create_interview(user.id, payload)
 
 
 @interviews_router.get("/{interview_id}")
 async def get_interview(interview_id: UUID, user: CurrentUser, session: SessionDep):
-    return await Phase7Service(session).get_interview(user.id, interview_id)
+    return await TrackingService(session).get_interview(user.id, interview_id)
 
 
 @interviews_router.patch("/{interview_id}")
 async def update_interview(interview_id: UUID, payload: InterviewUpdate, user: CurrentUser, session: SessionDep):
-    return await Phase7Service(session).update_interview(user.id, interview_id, payload)
+    return await TrackingService(session).update_interview(user.id, interview_id, payload)
 
 
 @interviews_router.delete("/{interview_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def cancel_interview(interview_id: UUID, user: CurrentUser, session: SessionDep):
-    await Phase7Service(session).delete_interview(user.id, interview_id)
+    await TrackingService(session).delete_interview(user.id, interview_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
@@ -107,20 +107,20 @@ async def cancel_interview(interview_id: UUID, user: CurrentUser, session: Sessi
 async def list_follow_ups(user: CurrentUser, session: SessionDep, application_id: UUID | None = None,
                           status_filter: FollowUpStatus | None = Query(default=None, alias="status"), overdue: bool | None = None,
                           offset: int = Query(default=0, ge=0), limit: int = Query(default=50, ge=1, le=100)):
-    return await Phase7Service(session).list_follow_ups(user.id, application_id=application_id, status=status_filter, overdue=overdue, offset=offset, limit=limit)
+    return await TrackingService(session).list_follow_ups(user.id, application_id=application_id, status=status_filter, overdue=overdue, offset=offset, limit=limit)
 
 
 @follow_ups_router.post("", status_code=status.HTTP_201_CREATED)
 async def create_follow_up(payload: FollowUpCreate, user: CurrentUser, session: SessionDep):
-    return await Phase7Service(session).create_follow_up(user.id, payload)
+    return await TrackingService(session).create_follow_up(user.id, payload)
 
 
 @follow_ups_router.patch("/{follow_up_id}")
 async def update_follow_up(follow_up_id: UUID, payload: FollowUpUpdate, user: CurrentUser, session: SessionDep):
-    return await Phase7Service(session).update_follow_up(user.id, follow_up_id, payload)
+    return await TrackingService(session).update_follow_up(user.id, follow_up_id, payload)
 
 
 @follow_ups_router.delete("/{follow_up_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def cancel_follow_up(follow_up_id: UUID, user: CurrentUser, session: SessionDep):
-    await Phase7Service(session).delete_follow_up(user.id, follow_up_id)
+    await TrackingService(session).delete_follow_up(user.id, follow_up_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

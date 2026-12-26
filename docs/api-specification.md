@@ -90,7 +90,7 @@ All matching endpoints require authentication and use only the authenticated use
 
 AI is enabled only when `MATCHING_AI_ENABLED=true` and `OPENAI_API_KEY` is configured. Structured Pydantic output is validated, exact citations must appear in supplied resume/job text, and claimed matched skills must be supported by resume evidence. Contact fields are excluded from the provider payload. Provider timeouts, one transient retry, a PostgreSQL per-user request limit, batch limits, an AI-call cap, and a concurrency semaphore bound cost. A deterministic result is persisted when AI is disabled or unavailable. Provider token usage, model name, prompt version, and scoring version are retained with the match.
 
-## Dashboard, pipeline, interviews, follow-ups, and analytics (Phase 7)
+## Dashboard, pipeline, interviews, follow-ups, and analytics
 
 All endpoints require a bearer access token and scope reads/writes to the authenticated user. Dates use ISO `YYYY-MM-DD`; date-only boundaries are interpreted in `Asia/Kolkata`. Pagination uses `offset` and bounded `limit`.
 
@@ -105,7 +105,7 @@ All endpoints require a bearer access token and scope reads/writes to the authen
 - `GET /analytics/overview?start_date=&end_date=` — jobs collected, match-score distribution, application status/time counts, submitted-application interview/offer conversion, and application source counts.
 - `GET /analytics/applications` and `GET /analytics/matches` — focused subsets of the overview metrics.
 
-Conversion objects return `numerator`, `denominator`, and `percentage`; percentage is `null` until the submitted sample has at least five records. Denominators use application records with `submitted_at`, which is set only by Phase 6 explicit submission confirmation. No notification is sent in Phase 7.
+Conversion objects return `numerator`, `denominator`, and `percentage`; percentage is `null` until the submitted sample has at least five records. Denominators use application records with `submitted_at`, which is set only by Phase 6 explicit submission confirmation. The tracking workspace itself sends no notification.
 
 ## Phase 8 automation, notifications, and monitoring
 

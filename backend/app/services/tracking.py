@@ -15,7 +15,7 @@ def item_view(item):
     return values
 
 
-class Phase7Service:
+class TrackingService:
     def __init__(self, session):
         self.session = session
         self.dashboard = DashboardRepository(session)

@@ -16,7 +16,7 @@ def _pdf(text: str) -> bytes:
     return value
 
 
-async def _application(client, email="phase7@example.com"):
+async def _application(client, email="tracking@example.com"):
     registration = await client.post("/api/v1/auth/register", json={"email": email, "password": "correct-horse-battery-1"})
     assert registration.status_code == 201, registration.text
     headers = {"Authorization": f"Bearer {registration.json()['access_token']}"}

@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import Phase7Workspace from './Phase7Workspace'
+import DashboardWorkspace from './DashboardWorkspace'
 
 const app = { id: 'app-1', status: 'PREPARING', updated_at: '2026-10-01T10:00:00Z', notes: '', match_score: 82,
   resume_version: { id: 'resume-v1', version_number: 1, title: 'Backend CV' }, approved_documents: [], checklist: { company_verified: true },
@@ -47,7 +47,7 @@ function setupApi() {
 describe('Phase 7 dashboard and tracking', () => {
   it('renders database-backed dashboard, pipeline details, notes, timeline, and analytics', async () => {
     const fetchMock = setupApi()
-    render(<Phase7Workspace />)
+    render(<DashboardWorkspace />)
     expect(await screen.findByText('6')).toBeInTheDocument()
     expect(screen.getByText('Recent activity')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Pipeline' }))
@@ -64,7 +64,7 @@ describe('Phase 7 dashboard and tracking', () => {
 
   it('creates interviews and follow-ups and offers cancellation/completion actions', async () => {
     const fetchMock = setupApi()
-    render(<Phase7Workspace />)
+    render(<DashboardWorkspace />)
     fireEvent.click(await screen.findByRole('button', { name: 'Interviews' }))
     fireEvent.change(screen.getByLabelText('Application'), { target: { value: 'app-1' } })
     fireEvent.change(screen.getByLabelText('Interview type'), { target: { value: 'Technical' } })

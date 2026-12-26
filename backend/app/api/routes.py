@@ -9,7 +9,7 @@ from app.api.jobs import jobs_router, runs_router, sources_router
 from app.api.matching import router as matching_router
 from app.api.applications import applications_router, reviews_router
 from app.api.dependencies import SessionDep
-from app.api.phase7 import dashboard_router, analytics_router, interviews_router, follow_ups_router, application_detail_router
+from app.api.tracking import dashboard_router, analytics_router, interviews_router, follow_ups_router, application_detail_router
 from app.api.automation import automation_router, notifications_router, monitoring_router
 from app.api.google_oauth import router as google_oauth_router
 from app.api.portal_connections import router as portal_connections_router
