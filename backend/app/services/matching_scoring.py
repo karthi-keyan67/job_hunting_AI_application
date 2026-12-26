@@ -23,8 +23,21 @@ def _norm(value: str | None) -> str:
 
 
 def _contains_any(value: str | None, choices: list[str]) -> bool:
+    """Whole-phrase match: 'Java' must not match 'JavaScript', but
+    multi-word choices such as 'Remote India' still match inside a longer
+    value such as 'Remote India (Chennai office)'."""
     candidate = _norm(value)
-    return bool(candidate) and any(_norm(choice) in candidate for choice in choices if _norm(choice))
+    if not candidate:
+        return False
+    for choice in choices:
+        phrase = _norm(choice)
+        if phrase and re.search(rf"(?<!\w){re.escape(phrase)}(?!\w)", candidate):
+            return True
+    return False
+
+
+def _is_remote(job) -> bool:
+    return _contains_any(getattr(job, "work_mode", None), ["REMOTE", "Remote"])
 
 
 def _explicit_experience(text: str | None) -> int | None:
@@ -108,7 +121,8 @@ def score_match(user, profile, preferences, resume_version, job, weights: Matchi
     locations = preferences.preferred_locations if preferences and preferences.is_active else []
     work_modes = preferences.work_modes if preferences and preferences.is_active else []
     location_parts = []
-    if locations:
+    remote = _is_remote(job)
+    if locations and not remote:
         if job.location and _contains_any(job.location, locations):
             location_parts.append(100)
         elif job.location:
@@ -128,13 +142,12 @@ def score_match(user, profile, preferences, resume_version, job, weights: Matchi
     if (expected_min is not None or expected_max is not None) and job_range is not None:
         # Profile/preference salary bands are treated as annual values; job monthly bands are normalized above.
         pref_low = float(expected_min) if expected_min is not None else None
-        pref_high = float(expected_max) if expected_max is not None else None
-        job_low, job_high = job_range
+        _job_low, job_high = job_range
         if pref_low is not None and job_high is not None and job_high < pref_low:
             scores["salary"] = 0
-        elif pref_high is not None and job_low is not None and job_low > pref_high:
-            scores["salary"] = 0
         else:
+            # A band overlapping the preferred range, or sitting entirely
+            # above the preferred maximum, is a good outcome, not a miss.
             scores["salary"] = 100
 
     weight_map = weights.model_dump()
@@ -151,9 +164,9 @@ def score_match(user, profile, preferences, resume_version, job, weights: Matchi
             hard_mismatch.append("Company is on the excluded list")
         if preferences.excluded_roles and _contains_any(job.title, preferences.excluded_roles):
             hard_mismatch.append("Role is on the excluded list")
-        if locations and job.location and not _contains_any(job.location, locations):
+        if locations and job.location and not remote and not _contains_any(job.location, locations):
             hard_mismatch.append("Known job location does not match preferred locations")
-        if locations and not job.location:
+        if locations and not job.location and not remote:
             warnings.append("Job location is not provided")
         if work_modes and job.work_mode and not _contains_any(job.work_mode, work_modes):
             hard_mismatch.append("Known work mode does not match preferences")
