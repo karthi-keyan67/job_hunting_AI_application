@@ -16,7 +16,7 @@ services:
     region: singapore
     dockerfilePath: ./backend/Dockerfile.render
     dockerContext: ./backend
-    dockerCommand: sh -c "python -m alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips '*'"
+    dockerCommand: sh -c "python -m alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers"
     healthCheckPath: /api/v1/health
     envVars:
       - key: DATABASE_URL
@@ -28,7 +28,7 @@ services:
       - key: APP_ENV
         value: production
       - key: CORS_ORIGINS
-        value: https://job-hunting-web.onrender.com
+        value: https://job-hunting-web-brvm.onrender.com
       - key: RESUME_STORAGE_ROOT
         value: /tmp/resumes
       - key: MATCHING_AI_ENABLED
