@@ -110,9 +110,9 @@ export default function JobPortalConnections({ token, request }: { token: string
       <div><p className="eyebrow">AUTHORIZED JOB DISCOVERY</p><h3>Job Portal Connections</h3><p>Use supported integrations and portal-provided job alerts. No portal passwords or browser sessions are used.</p></div>
       <button className="secondary" disabled={busy} onClick={() => void action(load)}>Refresh status</button>
     </header>
-    {error && <p role="alert" className="phase7-error">{error}</p>}{notice && <p role="status" className="phase7-notice">{notice}</p>}
+    {error && <p role="alert" className="dashboard-error">{error}</p>}{notice && <p role="status" className="dashboard-notice">{notice}</p>}
 
-    <section className="phase7-panel portal-gmail-panel">
+    <section className="dashboard-panel portal-gmail-panel">
       <div><p className="eyebrow">MAILBOX AUTHORIZATION</p><h4>Gmail job-alert access</h4>
         <p>Read-only Gmail access is used to collect alerts you have subscribed to on each portal. It does not log in to LinkedIn, Naukri, Indeed, Instahyre, Cutshort, or Hirist.</p>
         {!gmail.oauth_configured && <p className="portal-limit" role="alert">{gmail.oauth_configuration_message || 'Gmail connection is unavailable. Configure Google OAuth credentials, an HTTPS callback URI, and a token encryption key.'}</p>}
@@ -125,9 +125,9 @@ export default function JobPortalConnections({ token, request }: { token: string
     <div className="portal-card-grid">
       {names.map(platform => {
         const item = items.find(value => value.platform === platform)
-        if (!item) return <article className="phase7-panel portal-card" key={platform}><p role="status">Loading {platform}…</p></article>
+        if (!item) return <article className="dashboard-panel portal-card" key={platform}><p role="status">Loading {platform}…</p></article>
         const draft = drafts[platform] || { senders: '', terms: '', labels: '' }
-        return <article className="phase7-panel portal-card" key={platform}>
+        return <article className="dashboard-panel portal-card" key={platform}>
           <header className="portal-card-header"><span className={`portal-brand portal-brand-${platform.toLowerCase()}`} aria-hidden="true">{item.mark}</span><div><h4>{item.name}</h4><span className={`portal-status ${item.discovery_enabled ? 'is-ready' : ''}`}>{item.alert_status.replaceAll('_', ' ')}</span></div></header>
           <p className="portal-method">Connection method: <strong>Portal job-alert email + read-only Gmail</strong></p>
           <p className="portal-limit">{item.limitation}</p>
@@ -149,11 +149,11 @@ export default function JobPortalConnections({ token, request }: { token: string
       })}
     </div>
 
-    <section className="phase7-panel portal-review-panel"><header><div><h4>Unrecognized Gmail alerts</h4><p>Messages that the current parser cannot safely identify stay here for review.</p></div><span className="phase7-count">{reviews.length} pending</span></header>
+    <section className="dashboard-panel portal-review-panel"><header><div><h4>Unrecognized Gmail alerts</h4><p>Messages that the current parser cannot safely identify stay here for review.</p></div><span className="dashboard-count">{reviews.length} pending</span></header>
       {reviews.length === 0 ? <p className="empty">No unrecognized alerts need review.</p> : <ul className="portal-review-list">{reviews.map(review => <li key={review.id}><div><strong>{review.subject || '(No subject)'}</strong><small>{review.sender} · {prettyDate(review.received_at)}</small><p>{review.reason}</p>{review.excerpt && <details><summary>Show saved excerpt</summary><p>{review.excerpt}</p></details>}</div><div className="portal-actions"><button className="secondary" disabled={busy} onClick={() => void updateReview(review, 'REVIEWED')}>Mark reviewed</button><button className="text-button" disabled={busy} onClick={() => void updateReview(review, 'IGNORED')}>Ignore</button></div></li>)}</ul>}
     </section>
 
-    <section className="phase7-panel portal-audit-panel"><header><div><h4>Integration activity</h4><p>Account connection and discovery-setting changes for your account.</p></div></header>
+    <section className="dashboard-panel portal-audit-panel"><header><div><h4>Integration activity</h4><p>Account connection and discovery-setting changes for your account.</p></div></header>
       {audits.length === 0 ? <p className="empty">No integration changes recorded yet.</p> : <ul className="portal-audit-list">{audits.map(event => <li key={event.id}><strong>{event.platform} · {event.action.replaceAll('_', ' ')}</strong><time>{prettyDate(event.occurred_at)}</time></li>)}</ul>}
     </section>
   </section>
