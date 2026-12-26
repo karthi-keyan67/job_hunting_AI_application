@@ -16,7 +16,8 @@ services:
     region: singapore
     dockerfilePath: ./backend/Dockerfile.render
     dockerContext: ./backend
-    dockerCommand: sh -c "python -m alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers"
+    # No dockerCommand override: Render does not run it through a shell.
+    # backend/Dockerfile.render CMD runs migrations, then uvicorn on $PORT.
     healthCheckPath: /api/v1/health
     envVars:
       - key: DATABASE_URL
