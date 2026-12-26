@@ -6,6 +6,19 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL, make_url
 
 
+def normalize_database_url(url: str) -> str:
+    """Return an asyncpg SQLAlchemy URL for plain Postgres URLs.
+
+    Managed providers such as Render hand out ``postgresql://`` (or legacy
+    ``postgres://``) connection strings, while the app uses async SQLAlchemy
+    with asyncpg. URLs that already name a driver are left unchanged.
+    """
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+asyncpg://" + url[len(prefix):]
+    return url
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=Path(__file__).resolve().parents[3] / ".env",
@@ -106,7 +119,7 @@ class Settings(BaseSettings):
     @property
     def resolved_database_url(self) -> str:
         if self.database_url:
-            return self.database_url
+            return normalize_database_url(self.database_url)
         return URL.create(
             "postgresql+asyncpg",
             username=self.postgres_user,

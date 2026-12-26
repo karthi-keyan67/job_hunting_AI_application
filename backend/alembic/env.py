@@ -14,7 +14,8 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 if os.getenv("DATABASE_URL"):
-    migration_url = os.environ["DATABASE_URL"]
+    # Settings normalizes provider URLs (e.g. Render's postgresql://) to asyncpg.
+    migration_url = get_settings().resolved_database_url
 elif "change-me" in config.get_main_option("sqlalchemy.url"):
     migration_url = get_settings().resolved_database_url
 else:

@@ -1,0 +1,49 @@
+# Render Blueprint for the free demo deployment.
+# Creates: a free Postgres database, the FastAPI backend (Docker, free plan),
+# and the React frontend as a static site. The scheduled worker is not
+# included (no free worker tier), and Gmail/OpenAI/SMTP stay disabled.
+databases:
+  - name: job-hunting-db
+    plan: free
+    region: singapore
+    postgresMajorVersion: "16"
+
+services:
+  - type: web
+    name: job-hunting-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./backend/Dockerfile.render
+    dockerContext: ./backend
+    dockerCommand: sh -c "python -m alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips '*'"
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: job-hunting-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: APP_ENV
+        value: production
+      - key: CORS_ORIGINS
+        value: https://job-hunting-web.onrender.com
+      - key: RESUME_STORAGE_ROOT
+        value: /tmp/resumes
+      - key: MATCHING_AI_ENABLED
+        value: "false"
+
+  - type: web
+    name: job-hunting-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: https://job-hunting-api.onrender.com/api/v1
