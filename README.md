@@ -104,9 +104,13 @@ static site (`job-hunting-web`), all in Render's Singapore region.
 2. Render reads `render.yaml`, shows the three resources, and creates them
    on the free plans. No secrets need typing: `DATABASE_URL` is wired from
    the database and `JWT_SECRET` is generated.
-3. When the deploy finishes, open
-   <https://job-hunting-web.onrender.com> and register an account. The API
-   health check is at <https://job-hunting-api.onrender.com/api/v1/health>.
+3. When the deploy finishes, open the frontend URL Render assigned and
+   register an account. The API health check is at
+   <https://job-hunting-api.onrender.com/api/v1/health>.
+
+**Live demo:** <https://job-hunting-web-brvm.onrender.com> — register an
+account to try it. It runs on Render's free tiers, so the caveats below
+apply (first load after idle can take about a minute).
 
 Free-tier caveats, honestly: the backend sleeps after ~15 minutes without
 traffic and takes about a minute to wake; the free database expires 30 days
